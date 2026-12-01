@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>이브닝 인사이트 (Evening Insight)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --line: #334155;
+      --accent: #38bdf8;
+      --accent-2: #34d399;
+      --warn: #fbbf24;
+    }
+    body.light {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-2: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0284c7;
+      --accent-2: #059669;
+      --warn: #d97706;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      padding: 16px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    header h1 { font-size: 1.15rem; margin: 0; }
+    .sub { font-size: 0.78rem; color: var(--muted); }
+    .btn-sm {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .tabs, .filters {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tabs { grid-template-columns: repeat(3, 1fr); }
+    .filters { grid-template-columns: repeat(4, 1fr); }
+    .tab-btn, .filter-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active, .filter-btn.active {
+      background: var(--accent);
+      color: #082f49;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .badge-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.75rem;
+    }
+    .badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    .card h2 { font-size: 1.05rem; margin: 0 0 10px; line-height: 1.4; }
+    .summary {
+      margin: 0 0 12px;
+      padding-left: 18px;
+      color: var(--text);
+      font-size: 0.92rem;
+      line-height: 1.55;
+    }
+    .summary li { margin-bottom: 4px; }
+    .insight {
+      background: var(--card-2);
+      border-left: 3px solid var(--accent-2);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+    }
+    .visual-box {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .visual-title { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+    .bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 76px;
+      padding-top: 8px;
+    }
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .bar {
+      width: 100%;
+      background: var(--accent);
+      border-radius: 6px 6px 2px 2px;
+      min-height: 8px;
+    }
+    .bar-lbl { font-size: 0.7rem; color: var(--muted); }
+    .terms-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .term-chip {
+      background: transparent;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .deep-toggle {
+      width: 100%;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .deep-panel {
+      display: none;
+      margin-top: 10px;
+      background: var(--card-2);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 0.85rem;
+      line-height: 1.5;
+    }
+    .deep-panel.open { display: block; }
+    .quiz-opt {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 8px;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .quiz-opt.correct { border-color: var(--accent-2); background: rgba(52, 211, 153, 0.15); }
+    .quiz-opt.wrong { border-color: #f87171; background: rgba(248, 113, 113, 0.15); }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border-top: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 8px 16px;
+      gap: 10px;
+    }
+    .nav-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 8px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-btn.active { background: var(--card-2); color: var(--accent); }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px;
+      max-width: 420px;
+      width: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <h1>🌙 이브닝 인사이트</h1>
+        <div class="sub" id="updatedAt">데이터 불러오는 중...</div>
+      </div>
+      <button class="btn-sm" id="themeBtn">☀️ 테마</button>
+    </header>
+
+    <div id="briefingView">
+      <div class="tabs">
+        <button class="tab-btn active" data-period="1d">1일</button>
+        <button class="tab-btn" data-period="1w">1주일</button>
+        <button class="tab-btn" data-period="1m">1개월</button>
+      </div>
+      <div class="filters">
+        <button class="filter-btn active" data-cat="all">전체</button>
+        <button class="filter-btn" data-cat="finance">금융</button>
+        <button class="filter-btn" data-cat="politics">정치</button>
+        <button class="filter-btn" data-cat="society">사회</button>
+      </div>
+      <div id="cardsContainer"></div>
+      <div id="quizContainer"></div>
+    </div>
+
+    <div id="vocabView" style="display:none;">
+      <div class="card">
+        <h2>📖 저장한 용어장</h2>
+        <p class="sub">이슈 카드에서 핵심 용어를 눌러 저장해 보세요.</p>
+        <div id="vocabList"></div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="navBriefing">브리핑 & 학습</button>
+    <button class="nav-btn" id="navVocab">용어장 (<span id="vocabCount">0</span>)</button>
+  </nav>
+
+  <div class="modal-backdrop" id="termModal">
+    <div class="modal">
+      <h3 id="modalTerm" style="margin-top:0;"></h3>
+      <p id="modalSimple" style="color:var(--accent); font-weight:600;"></p>
+      <p id="modalDetail" style="font-size:0.9rem; line-height:1.55;"></p>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button class="btn-sm" id="saveTermBtn">☆ 단어장에 저장</button>
+        <button class="btn-sm" id="closeModalBtn">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FALLBACK_DATA = {
+      updated_at: "샘플 화면 (Actions 실행 시 자동 갱신)",
+      periods: {
+        "1d": {
+          label: "1일 브리핑",
+          cards: [
+            {
+              id: "sample-fin",
+              category: "finance",
+              categoryLabel: "금융",
+              badge: "샘플 브리핑",
+              title: "기준금리와 환율 변동이 가계 대출·소비에 미치는 흐름",
+              summary: [
+                "Actions 실행 전 화면 구조를 확인할 수 있도록 준비된 기본 카드입니다.",
+                "실제 데이터가 생성되면 당일 주요 금융·정치·사회 헤드라인으로 자동 교체됩니다.",
+                "용어 태그를 누르면 쉬운 해설과 단어장 저장 기능을 바로 테스트할 수 있습니다."
+              ],
+              insight: "단순 뉴스 나열보다 '원인 → 전개 → 영향' 구조로 읽으면 맥락이 오래 남습니다.",
+              visual: {
+                headline: "주간 관심도 지수 예시",
+                unit: "pt",
+                points: [
+                  { label: "월", value: 65 },
+                  { label: "화", value: 72 },
+                  { label: "수", value: 68 },
+                  { label: "목", value: 84 },
+                  { label: "금", value: 90 }
+                ]
+              },
+              deepDive: {
+                cause: "물가 경로와 대외 금리 여건이 맞물리며 시장 기대치가 조정됩니다.",
+                process: "채권·외환 시장과 가계 이자 부담 변화가 순차적으로 반영됩니다.",
+                impact: "변동금리 차주와 수출입 기업의 자금 계획에 영향을 줍니다.",
+                resources: [
+                  { title: "한국은행 경제통계시스템", note: "금리·통화·물가 시계열 확인" }
+                ]
+              },
+              terms: [
+                {
+                  term: "기준금리",
+                  simple: "중앙은행이 시중 은행에 돈을 빌려줄 때 기준이 되는 기본 금리예요.",
+                  detail: "기준금리가 변하면 예금·대출 금리와 환율, 자산 시장 전반에 파급 효과가 나타납니다."
+                }
+              ]
+            }
+          ],
+          quiz: [
+            {
+              question: "이 화면은 data/briefing_data.json이 생성되면 실제 뉴스 데이터로 자동 전환된다.",
+              options: ["O (맞다)", "X (아니다)"],
+              answerIndex: 0,
+              explanation: "Actions가 실행되어 data/briefing_data.json이 만들어지면 최신 브리핑이 자동으로 표시됩니다."
+            }
+          ]
+        },
+        "1w": { label: "1주일 흐름", cards: [], quiz: [] },
+        "1m": { label: "1개월 총정리", cards: [], quiz: [] }
+      }
+    };
+
+    let appData = null;
+    let currentPeriod = "1d";
+    let currentCat = "all";
+    let selectedTerm = null;
+    let vocab = JSON.parse(localStorage.getItem("ei_vocab") || "[]");
+
+    async function loadData() {
+      try {
+        const res = await fetch(`./data/briefing_data.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("briefing_data.json 없음");
+        appData = await res.json();
+        document.getElementById("updatedAt").textContent = `업데이트: ${appData.updated_at || "최신"}`;
+      } catch (e) {
+        appData = FALLBACK_DATA;
+        document.getElementById("updatedAt").textContent = FALLBACK_DATA.updated_at;
+      }
+      render();
+    }
+
+    function renderVisual(v) {
+      if (!v || !Array.isArray(v.points) || !v.points.length) return "";
+      const maxVal = Math.max(...v.points.map(p => Number(p.value) || 0), 1);
+      const bars = v.points.map(p => {
+        const pct = Math.max(12, Math.round(((Number(p.value) || 0) / maxVal) * 100));
+        return `<div class="bar-col"><div class="bar" style="height:${pct}%" title="${p.value}${v.unit || ""}"></div><span class="bar-lbl">${p.label}</span></div>`;
+      }).join("");
+      return `<div class="visual-box"><div class="visual-title">📊 ${v.headline || "추이 요약"} (${v.unit || ""})</div><div class="bars">${bars}</div></div>`;
+    }
+
+    function render() {
+      updateVocabCount();
+      if (!appData || !appData.periods) return;
+      const periodObj = appData.periods[currentPeriod] || { cards: [], quiz: [] };
+
+      const cards = (periodObj.cards || []).filter(c => currentCat === "all" || c.category === currentCat);
+      document.getElementById("cardsContainer").innerHTML = cards.map((c, idx) => {
+        const termsHtml = (c.terms || []).map((t, ti) =>
+          `<button class="term-chip" onclick="openTerm(${idx}, ${ti})"># ${t.term}</button>`
+        ).join("");
+        const dd = c.deepDive || {};
+        const resHtml = (dd.resources || []).map(r => `<li><b>${r.title}</b>: ${r.note}</li>`).join("");
+        return `
+          <article class="card">
+            <div class="badge-row">
+              <span class="badge">${c.categoryLabel || c.category}</span>
+              <span class="sub">${c.badge || ""}</span>
+            </div>
+            <h2>${c.title}</h2>
+            <ul class="summary">${(c.summary || []).map(s => `<li>${s}</li>`).join("")}</ul>
+            <div class="insight">💡 ${c.insight || ""}</div>
+            ${renderVisual(c.visual)}
+            <div class="terms-row">${termsHtml}</div>
+            <button class="deep-toggle" onclick="toggleDeep('dd-${currentPeriod}-${idx}')">📖 배경 맥락 & 연관 학습 보기</button>
+            <div class="deep-panel" id="dd-${currentPeriod}-${idx}">
+              <p><b>원인:</b> ${dd.cause || ""}</p>
+              <p><b>전개:</b> ${dd.process || ""}</p>
+              <p><b>영향:</b> ${dd.impact || ""}</p>
+              ${resHtml ? `<div><b>연관 학습 포인트:</b><ul>${resHtml}</ul></div>` : ""}
+            </div>
+          </article>
+        `;
+      }).join("") || `<div class="card"><p class="sub">해당 필터에 표시할 카드가 아직 없습니다. Actions를 실행해 데이터를 생성해 보세요.</p></div>`;
+
+      const quizzes = periodObj.quiz || [];
+      document.getElementById("quizContainer").innerHTML = quizzes.length ? `
+        <div class="card">
+          <h2>✅ 이해도 복습 퀴즈</h2>
+          ${quizzes.map((q, qi) => `
+            <div style="margin-bottom:14px;">
+              <div style="font-weight:600; font-size:0.92rem;">Q${qi + 1}. ${q.question}</div>
+              ${(q.options || []).map((opt, oi) => `
+                <button class="quiz-opt" onclick="checkQuiz(this, ${qi}, ${oi}, ${q.answerIndex}, '${encodeURIComponent(q.explanation || "")}')">${opt}</button>
+              `).join("")}
+              <div id="q-exp-${qi}" style="font-size:0.83rem; margin-top:6px; color:var(--accent-2);"></div>
+            </div>
+          `).join("")}
+        </div>
+      ` : "";
+    }
+
+    window.toggleDeep = (id) => {
+      document.getElementById(id)?.classList.toggle("open");
+    };
+
+    window.openTerm = (cardIdx, termIdx) => {
+      const cards = (appData.periods[currentPeriod].cards || []).filter(c => currentCat === "all" || c.category === currentCat);
+      const t = cards[cardIdx]?.terms?.[termIdx];
+      if (!t) return;
+      selectedTerm = t;
+      document.getElementById("modalTerm").textContent = t.term;
+      document.getElementById("modalSimple").textContent = t.simple;
+      document.getElementById("modalDetail").textContent = t.detail;
+      document.getElementById("termModal").classList.add("open");
+    };
+
+    window.checkQuiz = (btn, qi, chosen, answer, encodedExp) => {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".quiz-opt").forEach(b => b.disabled = true);
+      if (chosen === answer) {
+        btn.classList.add("correct");
+      } else {
+        btn.classList.add("wrong");
+        parent.querySelectorAll(".quiz-opt")[answer]?.classList.add("correct");
+      }
+      document.getElementById(`q-exp-${qi}`).textContent = decodeURIComponent(encodedExp);
+    };
+
+    function updateVocabCount() {
+      document.getElementById("vocabCount").textContent = vocab.length;
+      document.getElementById("vocabList").innerHTML = vocab.length
+        ? vocab.map(v => `<div class="insight" style="margin-top:10px;"><b>${v.term}</b><br><span style="color:var(--accent);">${v.simple}</span><br><span style="font-size:0.82rem;">${v.detail}</span></div>`).join("")
+        : `<p class="sub">아직 저장된 용어가 없습니다.</p>`;
+    }
+
+    document.getElementById("saveTermBtn").addEventListener("click", () => {
+      if (selectedTerm && !vocab.some(v => v.term === selectedTerm.term)) {
+        vocab.unshift(selectedTerm);
+        localStorage.setItem("ei_vocab", JSON.stringify(vocab));
+        updateVocabCount();
+      }
+      document.getElementById("termModal").classList.remove("open");
+    });
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      document.getElementById("termModal").classList.remove("open");
+    });
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentPeriod = btn.dataset.period;
+        render();
+      });
+    });
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    document.getElementById("navBriefing").addEventListener("click", () => {
+      document.getElementById("briefingView").style.display = "block";
+      document.getElementById("vocabView").style.display = "none";
+      document.getElementById("navBriefing").classList.add("active");
+      document.getElementById("navVocab").classList.remove("active");
+    });
+
+    document.getElementById("navVocab").addEventListener("click", () => {
+      document.getElementById("briefingView").style.display = "none";
+      document.getElementById("vocabView").style.display = "block";
+      document.getElementById("navVocab").classList.add("active");
+      document.getElementById("navBriefing").classList.remove("active");
+      updateVocabCount();
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("light");
+    });
+
+    loadData();
+  </script>
+</body>
+</html>
